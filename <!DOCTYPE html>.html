@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>UDS Supermarket — Campus Grocery Store</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --primary: #1B5E20;
+      --accent:  #FFD600;
+      --light:   #F1F8E9;
+      --white:   #FFFFFF;
+      --gray:    #F5F5F5;
+      --border:  #E0E0E0;
+      --text:    #1A1A1A;
+      --muted:   #757575;
+      --red:     #D32F2F;
+      --shadow:  0 2px 12px rgba(0,0,0,0.08);
+    }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--gray); color: var(--text); }
+
+    /* NAV */
+    nav {
+      background: var(--primary);
+      padding: 0 1.5rem;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+    .logo { font-size: 1.2rem; font-weight: 800; color: #fff; letter-spacing: -0.3px; }
+    .logo span { color: var(--accent); }
+    .nav-actions { display: flex; align-items: center; gap: 0.75rem; }
+    .nav-btn {
+      background: rgba(255,255,255,0.15);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 0.45rem 0.9rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.15s;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,0.25); }
+    .nav-btn.accent { background: var(--accent); color: var(--text); }
+    .nav-btn.accent:hover { background: #ffe033; }
+    .cart-badge {
+      background: var(--red);
+      color: #fff;
+      border-radius: 50%;
+      width: 18px; height: 18px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-left: 4px;
+    }
+
+    /* HERO */
+    .hero {
+      background: linear-gradient(120deg, var(--primary) 60%, #2E7D32 100%);
+      padding: 2.5rem 1.5rem;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .hero-text h1 { font-size: clamp(1.5rem, 4vw, 2.2rem); font-weight: 800; line-height: 1.2; }
+    .hero-text h1 span { color: var(--accent); }
+    .hero-text p { margin-top: 0.5rem; opacity: 0.85; font-size: 0.92rem; }
+    .hero-badge {
+      background: var(--accent);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 0.75rem 1.25rem;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.85rem;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .hero-badge .big { font-size: 1.6rem; display: block; }
+
+    /* SEARCH */
+    .search-bar {
+      background: var(--white);
+      padding: 0.75rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      gap: 0.5rem;
+    }
+    .search-bar input {
+      flex: 1;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 0.6rem 1rem;
+      font-size: 0.9rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .search-bar input:focus { border-color: var(--primary); }
+
+    /* LAYOUT */
+    .main { display: flex; max-width: 1200px; margin: 0 auto; padding: 1.25rem; gap: 1.25rem; }
+
+    /* SIDEBAR */
+    .sidebar { width: 200px; flex-shrink: 0; }
+    .sidebar-card {
+      background: var(--white);
+      border-radius: 12px;
+      padding: 1rem;
+      box-shadow: var(--shadow);
+    }
+    .sidebar-card h3 { font-size: 0.8rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.75rem; }
+    .cat-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 0.6rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: all 0.15s;
+      color: var(--text);
+      border: none;
+      background: none;
+      width: 100%;
+      text-align: left;
+      font-family: inherit;
+    }
+    .cat-item:hover { background: var(--light); color: var(--primary); }
+    .cat-item.active { background: var(--primary); color: #fff; }
+    .cat-item .cat-icon { font-size: 1.1rem; }
+
+    /* PRODUCTS */
+    .products-area { flex: 1; min-width: 0; }
+    .section-hd {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+    .section-hd h2 { font-size: 1.05rem; font-weight: 700; }
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 1rem;
+    }
+    .product-card {
+      background: var(--white);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      transition: transform 0.18s, box-shadow 0.18s;
+      display: flex;
+      flex-direction: column;
+    }
+    .product-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.12); }
+    .product-img { background: var(--light); height: 130px; display: flex; align-items: center; justify-content: center; font-size: 4rem; }
+    .product-body { padding: 0.75rem; flex: 1; display: flex; flex-direction: column; }
+    .product-cat { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; color: var(--primary); letter-spacing: 0.05em; }
+    .product-name { font-size: 0.88rem; font-weight: 600; margin: 0.2rem 0; line-height: 1.3; }
+    .product-wt { font-size: 0.75rem; color: var(--muted); }
+    .product-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 0.6rem; }
+    .product-price { font-size: 1rem; font-weight: 800; color: var(--primary); }
+    .add-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.15s;
+    }
+    .add-btn:hover { background: #2E7D32; }
+    .qty-ctrl { display: flex; align-items: center; gap: 0.35rem; }
+    .qty-ctrl button {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      width: 26px; height: 26px;
+      font-size: 1rem;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 700;
+    }
+    .qty-ctrl span { font-weight: 700; font-size: 0.9rem; min-width: 16px; text-align: center; }
+
+    /* CART DRAWER */
+    .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 100; }
+    .overlay.open { display: block; }
+    .drawer {
+      position: fixed; top: 0; right: -440px;
+      width: min(440px, 100vw); height: 100%;
+      background: var(--white); z-index: 101;
+      transition: right 0.3s; display: flex; flex-direction: column;
+      box-shadow: -4px 0 24px rgba(0,0,0,0.15);
+    }
+    .drawer.open { right: 0; }
+    .drawer-hd {
+      padding: 1.1rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .drawer-hd h2 { font-size: 1.1rem; font-weight: 800; }
+    .close-btn { background: none; border: none; font-size: 1.3rem; cursor: pointer; color: var(--muted); }
+    .close-btn:hover { color: var(--text); }
+    .drawer-body { flex: 1; overflow-y: auto; padding: 1rem 1.25rem; display: flex; flex-direction: column; gap: 0.75rem; }
+    .empty-cart { text-align: center; color: var(--muted); padding: 3rem 1rem; }
+    .empty-cart .ei { font-size: 3rem; }
+    .cart-row {
+      display: flex; align-items: center; gap: 0.75rem;
+      background: var(--gray); border-radius: 10px; padding: 0.75rem;
+    }
+    .cart-row-icon { font-size: 2rem; }
+    .cart-row-info { flex: 1; }
+    .cart-row-name { font-weight: 600; font-size: 0.88rem; }
+    .cart-row-sub { font-size: 0.8rem; color: var(--muted); }
+    .cart-row-price { font-weight: 800; color: var(--primary); font-size: 0.9rem; }
+    .rm-btn { background: none; border: none; cursor: pointer; color: var(--muted); font-size: 1rem; }
+    .rm-btn:hover { color: var(--red); }
+    .drawer-ft { padding: 1.25rem; border-top: 1px solid var(--border); }
+    .total-row { display: flex; justify-content: space-between; font-weight: 800; font-size: 1.1rem; margin-bottom: 1rem; }
+    .checkout-btn {
+      width: 100%; background: var(--primary); color: #fff;
+      border: none; border-radius: 10px; padding: 0.9rem;
+      font-size: 1rem; font-weight: 700; cursor: pointer; font-family: inherit;
+      transition: background 0.15s;
+    }
+    .checkout-btn:hover { background: #2E7D32; }
+
+    /* AUTH MODAL */
+    .modal-bg {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.5); z-index: 200;
+      align-items: center; justify-content: center;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: var(--white); border-radius: 16px;
+      padding: 2rem; width: min(420px, 92vw);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    }
+    .modal h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: 0.25rem; }
+    .modal .sub { color: var(--muted); font-size: 0.88rem; margin-bottom: 1.5rem; }
+    .tabs { display: flex; gap: 0; margin-bottom: 1.25rem; border-bottom: 2px solid var(--border); }
+    .tab {
+      flex: 1; padding: 0.6rem; text-align: center;
+      font-weight: 700; font-size: 0.88rem; cursor: pointer;
+      border: none; background: none; font-family: inherit;
+      color: var(--muted); border-bottom: 3px solid transparent; margin-bottom: -2px;
+    }
+    .tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+    .field { margin-bottom: 1rem; }
+    .field label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 0.35rem; }
+    .field input, .field select {
+      width: 100%; border: 1.5px solid var(--border); border-radius: 8px;
+      padding: 0.65rem 0.9rem; font-size: 0.9rem; font-family: inherit;
+      outline: none; transition: border-color 0.15s;
+    }
+    .field input:focus, .field select:focus { border-color: var(--primary); }
+    .modal-btn {
+      width: 100%; background: var(--primary); color: #fff;
+      border: none; border-radius: 10px; padding: 0.85rem;
+      font-size: 0.95rem; font-weight: 700; cursor: pointer; font-family: inherit;
+      margin-top: 0.5rem; transition: background 0.15s;
+    }
+    .modal-btn:hover { background: #2E7D32; }
+    .modal-link { text-align: center; margin-top: 0.75rem; font-size: 0.82rem; color: var(--muted); }
+    .modal-link a { color: var(--primary); font-weight: 600; cursor: pointer; }
+    .or-divider { text-align: center; color: var(--muted); font-size: 0.82rem; margin: 0.75rem 0; position: relative; }
+    .or-divider::before, .or-divider::after {
+      content: ''; position: absolute; top: 50%; width: 42%; height: 1px; background: var(--border);
+    }
+    .or-divider::before { left: 0; }
+    .or-divider::after { right: 0; }
+    .guest-btn {
+      width: 100%; background: var(--gray); color: var(--text);
+      border: 1.5px solid var(--border); border-radius: 10px; padding: 0.8rem;
+      font-size: 0.9rem; font-weight: 600; cursor: pointer; font-family: inherit;
+      transition: background 0.15s;
+    }
+    .guest-btn:hover { background: var(--border); }
+
+    /* CHECKOUT FORM */
+    .checkout-form { display: none; }
+    .checkout-form.active { display: block; }
+
+    /* SUCCESS */
+    .success-screen { text-align: center; padding: 1rem; }
+    .success-screen .si { font-size: 4rem; }
+    .success-screen h2 { font-size: 1.4rem; font-weight: 800; margin: 0.75rem 0 0.4rem; }
+    .success-screen p { color: var(--muted); font-size: 0.9rem; }
+    .success-screen .order-id { background: var(--light); border-radius: 8px; padding: 0.6rem 1rem; margin: 1rem 0; font-weight: 700; color: var(--primary); }
+
+    /* TOAST */
+    .toast {
+      position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%) translateY(80px);
+      background: var(--text); color: #fff; border-radius: 999px;
+      padding: 0.6rem 1.3rem; font-size: 0.85rem; font-weight: 500;
+      z-index: 300; transition: transform 0.3s; white-space: nowrap;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* USER CHIP */
+    .user-chip { color: #fff; font-size: 0.82rem; font-weight: 600; opacity: 0.9; }
+
+    @media (max-width: 680px) {
+      .sidebar { display: none; }
+      .main { padding: 0.75rem; }
+      .hero { flex-direction: column; }
+      .hero-badge { align-self: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">UDS <span>Supermarket</span> 🏪</div>
+  <div class="nav-actions">
+    <span class="user-chip" id="userChip"></span>
+    <button class="nav-btn" id="authNavBtn" onclick="openAuth()">Sign In</button>
+    <button class="nav-btn accent" onclick="openCart()">
+      🛒 Cart <span class="cart-badge" id="cartCount">0</span>
+    </button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-text">
+    <h1>Fresh groceries,<br/><span>delivered on campus.</span></h1>
+    <p>Order anytime — pick up or get it delivered to your hall. 🚀</p>
+  </div>
+  <div class="hero-badge">
+    <span class="big">🛍️</span>
+    Free delivery<br/>on campus
+  </div>
+</div>
+
+<!-- SEARCH -->
+<div class="search-bar">
+  <input type="text" id="searchInput" placeholder="🔍  Search for groceries, snacks, drinks…" oninput="renderProducts()"/>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-card">
+      <h3>Categories</h3>
+      <div id="catList"></div>
+    </div>
+  </aside>
+
+  <!-- PRODUCTS -->
+  <div class="products-area">
+    <div class="section-hd">
+      <h2 id="sectionTitle">All Products</h2>
+      <span id="productCount" style="font-size:0.82rem;color:var(--muted);"></span>
+    </div>
+    <div class="products-grid" id="productsGrid"></div>
+  </div>
+</div>
+
+<!-- OVERLAY + CART DRAWER -->
+<div class="overlay" id="overlay" onclick="closeAll()"></div>
+<div class="drawer" id="cartDrawer">
+  <div class="drawer-hd">
+    <h2>Your Cart 🛒</h2>
+    <button class="close-btn" onclick="closeAll()">✕</button>
+  </div>
+  <div class="drawer-body" id="cartBody">
+    <div class="empty-cart"><div class="ei">🛒</div><p>Your cart is empty</p></div>
+  </div>
+  <div class="drawer-ft">
+    <div class="total-row"><span>Total</span><span id="cartTotal">GH₵ 0.00</span></div>
+    <button class="checkout-btn" onclick="goToCheckout()">Proceed to Checkout →</button>
+  </div>
+</div>
+
+<!-- AUTH MODAL -->
+<div class="modal-bg" id="authModal">
+  <div class="modal">
+    <h2>Welcome to UDS Supermarket</h2>
+    <p class="sub">Sign in, create an account, or continue as guest.</p>
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('login')">Sign In</button>
+      <button class="tab" onclick="switchTab('register')">Register</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="loginForm">
+      <div class="field"><label>Email</label><input type="email" id="loginEmail" placeholder="you@uds.edu.gh"/></div>
+      <div class="field"><label>Password</label><input type="password" id="loginPass" placeholder="••••••••"/></div>
+      <button class="modal-btn" onclick="doLogin()">Sign In</button>
+      <div class="or-divider">or</div>
+      <button class="guest-btn" onclick="continueAsGuest()">Continue as Guest 👤</button>
+    </div>
+
+    <!-- REGISTER -->
+    <div id="registerForm" style="display:none;">
+      <div class="field"><label>Full Name</label><input type="text" id="regName" placeholder="Kwame Mensah"/></div>
+      <div class="field"><label>Email</label><input type="email" id="regEmail" placeholder="you@uds.edu.gh"/></div>
+      <div class="field"><label>Student ID</label><input type="text" id="regId" placeholder="UDS/2024/001"/></div>
+      <div class="field"><label>Hall / Hostel</label>
+        <select id="regHall">
+          <option value="">Select your hall…</option>
+          <option>Union Hall</option>
+          <option>Jediah Hall</option>
+          <option>Believer's Hostel</option>
+          <option>SSNIT Hall</option>
+          <option>Alhaji Hostel</option>
+        </select>
+      </div>
+      <div class="field"><label>Password</label><input type="password" id="regPass" placeholder="••••••••"/></div>
+      <button class="modal-btn" onclick="doRegister()">Create Account</button>
+      <div class="or-divider">or</div>
+      <button class="guest-btn" onclick="continueAsGuest()">Continue as Guest 👤</button>
+    </div>
+  </div>
+</div>
+
+<!-- CHECKOUT MODAL -->
+<div class="modal-bg" id="checkoutModal">
+  <div class="modal">
+    <div id="checkoutFormArea">
+      <h2>Complete Your Order</h2>
+      <p class="sub">Fill in your details and choose how to pay.</p>
+      <div class="field"><label>Full Name</label><input type="text" id="coName" placeholder="Your name"/></div>
+      <div class="field"><label>Email (order confirmation)</label><input type="email" id="coEmail" placeholder="you@uds.edu.gh"/></div>
+      <div class="field"><label>Phone Number</label><input type="tel" id="coPhone" placeholder="024XXXXXXX"/></div>
+      <div class="field"><label>Delivery Address / Hall</label>
+        <select id="coHall">
+          <option value="">Select delivery location…</option>
+          <option>Union Hall</option>
+          <option>Jediah Hall</option>
+          <option>Believer's Hostel</option>
+          <option>SSNIT Hall</option>
+          <option>Alhaji Hostel</option>
+        </select>
+      </div>
+      <div class="field"><label>Payment Method</label>
+        <select id="coPayment">
+          <option value="">Select payment method…</option>
+          <option>Cash on Delivery</option>
+          <option>Mobile Money (MTN)</option>
+          <option>Mobile Money (Vodafone)</option>
+          <option>Mobile Money (AirtelTigo)</option>
+        </select>
+      </div>
+      <div class="field"><label>Notes (optional)</label><input type="text" id="coNotes" placeholder="Any special instructions…"/></div>
+      <div style="display:flex;gap:0.75rem;margin-top:0.5rem;">
+        <button class="guest-btn" onclick="closeCheckout()" style="flex:1;">← Back</button>
+        <button class="modal-btn" onclick="placeOrder()" style="flex:2;margin-top:0;">Place Order →</button>
+      </div>
+    </div>
+    <div id="successArea" style="display:none;">
+      <div class="success-screen">
+        <div class="si">🎉</div>
+        <h2>Order Placed!</h2>
+        <p>Your order has been received. Check your email for confirmation.</p>
+        <div class="order-id" id="orderIdDisplay"></div>
+        <p style="margin-bottom:1rem;">Estimated delivery: <strong>30–60 minutes</strong></p>
+        <button class="modal-btn" onclick="closeCheckout();resetAfterOrder()">Back to Shopping</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── DATA ─────────────────────────────────────────────────────────────
+const CATEGORIES = [
+  { id:'all',     label:'All Products',  icon:'🏪' },
+  { id:'Bakery',  label:'Bakery',        icon:'🍞' },
+  { id:'Dairy',   label:'Dairy',         icon:'🥛' },
+  { id:'Fruits',  label:'Fruits',        icon:'🍎' },
+  { id:'Veggies', label:'Vegetables',    icon:'🥦' },
+  { id:'Pantry',  label:'Pantry',        icon:'🫙' },
+  { id:'Protein', label:'Protein',       icon:'🍗' },
+  { id:'Drinks',  label:'Drinks',        icon:'🧃' },
+  { id:'Snacks',  label:'Snacks',        icon:'🍪' },
+];
+
+const PRODUCTS = [
+  {id:1,  name:'Sourdough Bread',    cat:'Bakery',  price:8.50,  wt:'400g',    icon:'🍞'},
+  {id:2,  name:'Whole Milk',         cat:'Dairy',   price:6.00,  wt:'1 litre', icon:'🥛'},
+  {id:3,  name:'Free-Range Eggs',    cat:'Dairy',   price:14.00, wt:'12-pack', icon:'🥚'},
+  {id:4,  name:'Greek Yogurt',       cat:'Dairy',   price:10.50, wt:'500g',    icon:'🫙'},
+  {id:5,  name:'Cheddar Cheese',     cat:'Dairy',   price:15.00, wt:'200g',    icon:'🧀'},
+  {id:6,  name:'Bananas',            cat:'Fruits',  price:3.50,  wt:'6-pack',  icon:'🍌'},
+  {id:7,  name:'Strawberries',       cat:'Fruits',  price:12.00, wt:'300g',    icon:'🍓'},
+  {id:8,  name:'Avocado',            cat:'Fruits',  price:4.00,  wt:'each',    icon:'🥑'},
+  {id:9,  name:'Apples',             cat:'Fruits',  price:8.00,  wt:'1kg',     icon:'🍎'},
+  {id:10, name:'Oranges',            cat:'Fruits',  price:9.00,  wt:'6-pack',  icon:'🍊'},
+  {id:11, name:'Broccoli',           cat:'Veggies', price:5.50,  wt:'500g',    icon:'🥦'},
+  {id:12, name:'Spinach',            cat:'Veggies', price:6.00,  wt:'200g',    icon:'🌿'},
+  {id:13, name:'Cherry Tomatoes',    cat:'Veggies', price:7.50,  wt:'250g',    icon:'🍅'},
+  {id:14, name:'Carrots',            cat:'Veggies', price:4.00,  wt:'1kg',     icon:'🥕'},
+  {id:15, name:'Pasta',              cat:'Pantry',  price:5.00,  wt:'500g',    icon:'🍝'},
+  {id:16, name:'Canned Tomatoes',    cat:'Pantry',  price:4.00,  wt:'400g',    icon:'🥫'},
+  {id:17, name:'Groundnut Oil',      cat:'Pantry',  price:18.00, wt:'1 litre', icon:'🫒'},
+  {id:18, name:'Instant Noodles',    cat:'Pantry',  price:2.50,  wt:'85g',     icon:'🍜'},
+  {id:19, name:'Rice',               cat:'Pantry',  price:22.00, wt:'2kg',     icon:'🍚'},
+  {id:20, name:'Peanut Butter',      cat:'Pantry',  price:12.00, wt:'340g',    icon:'🥜'},
+  {id:21, name:'Orange Juice',       cat:'Drinks',  price:9.00,  wt:'1 litre', icon:'🧃'},
+  {id:22, name:'Sparkling Water',    cat:'Drinks',  price:5.00,  wt:'1 litre', icon:'💧'},
+  {id:23, name:'Milo',               cat:'Drinks',  price:16.00, wt:'400g',    icon:'☕'},
+  {id:24, name:'Green Tea',          cat:'Drinks',  price:9.00,  wt:'25 bags', icon:'🍵'},
+  {id:25, name:'Chicken Breast',     cat:'Protein', price:20.00, wt:'500g',    icon:'🍗'},
+  {id:26, name:'Canned Tuna',        cat:'Protein', price:7.00,  wt:'170g',    icon:'🐟'},
+  {id:27, name:'Boiled Eggs',        cat:'Protein', price:6.00,  wt:'6-pack',  icon:'🥚'},
+  {id:28, name:'Chin Chin',          cat:'Snacks',  price:5.00,  wt:'200g',    icon:'🍪'},
+  {id:29, name:'Plantain Chips',     cat:'Snacks',  price:4.00,  wt:'100g',    icon:'🌮'},
+  {id:30, name:'Biscuits',           cat:'Snacks',  price:3.50,  wt:'pack',    icon:'🍫'},
+];
+
+// ── STATE ─────────────────────────────────────────────────────────────
+let cart = {};
+let activeCategory = 'all';
+let currentUser = null;
+
+// Load from localStorage
+function loadState() {
+  const saved = localStorage.getItem('uds_cart');
+  if (saved) cart = JSON.parse(saved);
+  const user = localStorage.getItem('uds_user');
+  if (user) currentUser = JSON.parse(user);
+}
+function saveCart() { localStorage.setItem('uds_cart', JSON.stringify(cart)); }
+
+// ── CATEGORIES ────────────────────────────────────────────────────────
+function renderCategories() {
+  const el = document.getElementById('catList');
+  el.innerHTML = CATEGORIES.map(c => `
+    <button class="cat-item ${activeCategory === c.id ? 'active' : ''}" onclick="setCategory('${c.id}')">
+      <span class="cat-icon">${c.icon}</span> ${c.label}
+    </button>
+  `).join('');
+}
+
+function setCategory(id) {
+  activeCategory = id;
+  const cat = CATEGORIES.find(c => c.id === id);
+  document.getElementById('sectionTitle').textContent = cat.label;
+  renderCategories();
+  renderProducts();
+}
+
+// ── PRODUCTS ──────────────────────────────────────────────────────────
+function renderProducts() {
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  const filtered = PRODUCTS.filter(p => {
+    const matchCat = activeCategory === 'all' || p.cat === activeCategory;
+    const matchSearch = p.name.toLowerCase().includes(search);
+    return matchCat && matchSearch;
+  });
+
+  document.getElementById('productCount').textContent = `${filtered.length} items`;
+
+  const grid = document.getElementById('productsGrid');
+  if (!filtered.length) {
+    grid.innerHTML = `<p style="color:var(--muted);grid-column:1/-1;padding:2rem 0;">No products found 😕</p>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map(p => {
+    const qty = cart[p.id] || 0;
+    return `
+      <div class="product-card">
+        <div class="product-img">${p.icon}</div>
+        <div class="product-body">
+          <div class="product-cat">${p.cat}</div>
+          <div class="product-name">${p.name}</div>
+          <div class="product-wt">${p.wt}</div>
+          <div class="product-foot">
+            <div class="product-price">GH₵ ${p.price.toFixed(2)}</div>
+            ${qty === 0
+              ? `<button class="add-btn" onclick="addToCart(${p.id})">+ Add</button>`
+              : `<div class="qty-ctrl">
+                   <button onclick="changeQty(${p.id},-1)">−</button>
+                   <span>${qty}</span>
+                   <button onclick="changeQty(${p.id},1)">+</button>
+                 </div>`
+            }
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ── CART ──────────────────────────────────────────────────────────────
+function addToCart(id) {
+  cart[id] = (cart[id] || 0) + 1;
+  saveCart(); updateCartCount(); renderProducts(); renderCartBody();
+  const p = PRODUCTS.find(x => x.id === id);
+  showToast(`${p.icon} ${p.name} added!`);
+}
+function changeQty(id, d) {
+  cart[id] = (cart[id] || 0) + d;
+  if (cart[id] <= 0) delete cart[id];
+  saveCart(); updateCartCount(); renderProducts(); renderCartBody();
+}
+function removeFromCart(id) { delete cart[id]; saveCart(); updateCartCount(); renderProducts(); renderCartBody(); }
+
+function updateCartCount() {
+  const total = Object.values(cart).reduce((a, b) => a + b, 0);
+  document.getElementById('cartCount').textContent = total;
+}
+
+function cartTotal() {
+  return Object.entries(cart).reduce((sum, [id, qty]) => {
+    const p = PRODUCTS.find(x => x.id == id);
+    return sum + (p ? p.price * qty : 0);
+  }, 0);
+}
+
+function renderCartBody() {
+  const keys = Object.keys(cart);
+  const el = document.getElementById('cartBody');
+  if (!keys.length) {
+    el.innerHTML = `<div class="empty-cart"><div class="ei">🛒</div><p>Your cart is empty</p></div>`;
+    document.getElementById('cartTotal').textContent = 'GH₵ 0.00';
+    return;
+  }
+  el.innerHTML = keys.map(id => {
+    const p = PRODUCTS.find(x => x.id == id);
+    const sub = p.price * cart[id];
+    return `
+      <div class="cart-row">
+        <div class="cart-row-icon">${p.icon}</div>
+        <div class="cart-row-info">
+          <div class="cart-row-name">${p.name} × ${cart[id]}</div>
+          <div class="cart-row-sub">${p.wt}</div>
+          <div class="cart-row-price">GH₵ ${sub.toFixed(2)}</div>
+        </div>
+        <button class="rm-btn" onclick="removeFromCart(${p.id})">✕</button>
+      </div>`;
+  }).join('');
+  document.getElementById('cartTotal').textContent = `GH₵ ${cartTotal().toFixed(2)}`;
+}
+
+// ── DRAWER ────────────────────────────────────────────────────────────
+function openCart() {
+  renderCartBody();
+  document.getElementById('cartDrawer').classList.add('open');
+  document.getElementById('overlay').classList.add('open');
+}
+function closeAll() {
+  document.getElementById('cartDrawer').classList.remove('open');
+  document.getElementById('overlay').classList.remove('open');
+}
+
+// ── AUTH ──────────────────────────────────────────────────────────────
+function openAuth() {
+  document.getElementById('authModal').classList.add('open');
+}
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', (i === 0) === (tab === 'login')));
+  document.getElementById('loginForm').style.display = tab === 'login' ? 'block' : 'none';
+  document.getElementById('registerForm').style.display = tab === 'register' ? 'block' : 'none';
+}
+function doLogin() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass = document.getElementById('loginPass').value;
+  if (!email || !pass) { showToast('Please fill in all fields'); return; }
+  const users = JSON.parse(localStorage.getItem('uds_users') || '[]');
+  const user = users.find(u => u.email === email && u.password === pass);
+  if (!user) { showToast('Invalid email or password'); return; }
+  currentUser = user;
+  localStorage.setItem('uds_user', JSON.stringify(user));
+  document.getElementById('authModal').classList.remove('open');
+  updateUserChip();
+  showToast(`Welcome back, ${user.name.split(' ')[0]}! 👋`);
+}
+function doRegister() {
+  const name = document.getElementById('regName').value.trim();
+  const email = document.getElementById('regEmail').value.trim();
+  const sid = document.getElementById('regId').value.trim();
+  const hall = document.getElementById('regHall').value;
+  const pass = document.getElementById('regPass').value;
+  if (!name || !email || !sid || !hall || !pass) { showToast('Please fill in all fields'); return; }
+  const users = JSON.parse(localStorage.getItem('uds_users') || '[]');
+  if (users.find(u => u.email === email)) { showToast('Email already registered'); return; }
+  const user = { name, email, sid, hall, password: pass };
+  users.push(user);
+  localStorage.setItem('uds_users', JSON.stringify(users));
+  currentUser = user;
+  localStorage.setItem('uds_user', JSON.stringify(user));
+  document.getElementById('authModal').classList.remove('open');
+  updateUserChip();
+  showToast(`Account created! Welcome, ${name.split(' ')[0]}! 🎉`);
+}
+function continueAsGuest() {
+  currentUser = { name: 'Guest', guest: true };
+  document.getElementById('authModal').classList.remove('open');
+  updateUserChip();
+  showToast('Continuing as guest 👤');
+}
+function updateUserChip() {
+  const chip = document.getElementById('userChip');
+  const btn = document.getElementById('authNavBtn');
+  if (currentUser) {
+    chip.textContent = `👤 ${currentUser.name.split(' ')[0]}`;
+    btn.textContent = 'Sign Out';
+    btn.onclick = signOut;
+  }
+}
+function signOut() {
+  currentUser = null;
+  localStorage.removeItem('uds_user');
+  document.getElementById('userChip').textContent = '';
+  const btn = document.getElementById('authNavBtn');
+  btn.textContent = 'Sign In';
+  btn.onclick = openAuth;
+  showToast('Signed out');
+}
+
+// ── CHECKOUT ──────────────────────────────────────────────────────────
+function goToCheckout() {
+  if (!Object.keys(cart).length) { showToast('Your cart is empty!'); return; }
+  closeAll();
+  // Pre-fill if logged in
+  if (currentUser && !currentUser.guest) {
+    document.getElementById('coName').value = currentUser.name || '';
+    document.getElementById('coEmail').value = currentUser.email || '';
+    if (currentUser.hall) {
+      const sel = document.getElementById('coHall');
+      for (let o of sel.options) if (o.value === currentUser.hall) { sel.value = currentUser.hall; break; }
+    }
+  }
+  document.getElementById('checkoutModal').classList.add('open');
+}
+function closeCheckout() {
+  document.getElementById('checkoutModal').classList.remove('open');
+  document.getElementById('checkoutFormArea').style.display = 'block';
+  document.getElementById('successArea').style.display = 'none';
+}
+
+function placeOrder() {
+  const name = document.getElementById('coName').value.trim();
+  const email = document.getElementById('coEmail').value.trim();
+  const phone = document.getElementById('coPhone').value.trim();
+  const hall = document.getElementById('coHall').value;
+  const payment = document.getElementById('coPayment').value;
+  if (!name || !email || !phone || !hall || !payment) { showToast('Please fill in all required fields'); return; }
+
+  // Build order
+  const orderId = 'UDS-' + Date.now().toString().slice(-6);
+  const items = Object.entries(cart).map(([id, qty]) => {
+    const p = PRODUCTS.find(x => x.id == id);
+    return `${p.name} x${qty} = GH₵${(p.price * qty).toFixed(2)}`;
+  }).join('\n');
+  const total = cartTotal().toFixed(2);
+  const notes = document.getElementById('coNotes').value;
+
+  // Save order to localStorage (admin picks this up)
+  const orders = JSON.parse(localStorage.getItem('uds_orders') || '[]');
+  orders.push({ orderId, name, email, phone, hall, payment, items, total, notes, date: new Date().toISOString(), status: 'Pending' });
+  localStorage.setItem('uds_orders', JSON.stringify(orders));
+
+  // Send email via mailto
+  const subject = encodeURIComponent(`New Order ${orderId} — UDS Supermarket`);
+  const body = encodeURIComponent(
+    `New Order Received!\n\nOrder ID: ${orderId}\nCustomer: ${name}\nEmail: ${email}\nPhone: ${phone}\nDelivery: ${hall}\nPayment: ${payment}\n\nItems:\n${items}\n\nTotal: GH₵${total}\n\nNotes: ${notes || 'None'}\nDate: ${new Date().toLocaleString()}`
+  );
+  window.open(`mailto:admin@udssupermarket.edu.gh?subject=${subject}&body=${body}`);
+
+  document.getElementById('orderIdDisplay').textContent = `Order ID: ${orderId}`;
+  document.getElementById('checkoutFormArea').style.display = 'none';
+  document.getElementById('successArea').style.display = 'block';
+}
+
+function resetAfterOrder() {
+  cart = {}; saveCart(); updateCartCount(); renderProducts();
+}
+
+// ── TOAST ─────────────────────────────────────────────────────────────
+let toastT;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────
+loadState();
+renderCategories();
+renderProducts();
+updateCartCount();
+if (currentUser) updateUserChip();
+</script>
+</body>
+</html>
